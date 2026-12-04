@@ -48,6 +48,7 @@ STEP の名前と番号は、社内で共有するフロー図（2026-11-13 版�
 | ファイル | 用途 | 作り方 |
 | --- | --- | --- |
 | [deliverables/IPL標準フロー_説明資料_v1.2.pptx](deliverables/IPL標準フロー_説明資料_v1.2.pptx) | 説明会用のスライド（21枚、発表者メモ付き）。4枚目がフローチャートの正本 | tools/build/deck.js → tools/build/flow.py |
+| [deliverables/IPL標準フロー_IPLメンバー向け紹介_v1.2.pptx](deliverables/IPL標準フロー_IPLメンバー向け紹介_v1.2.pptx) | IPLメンバーへの紹介資料（13枚）。考え方、IPL担当の役割、調査のルール、AIエージェント、お願いと予定 | tools/build/deck_ipl_members.js（pptxgenjs が必要） |
 | [deliverables/IPL標準フロー_手順書_公開版_v1.2.docx](deliverables/IPL標準フロー_手順書_公開版_v1.2.docx) | **公開用**の手順書（利用者向けだけ）。本文では参考資料の名前を出さず、根拠は巻末の「参考資料」にまとめる。目次・ページ番号つき | tools/build/build_public_manual.py |
 | [deliverables/IPL標準フロー_手順書_v1.2.docx](deliverables/IPL標準フロー_手順書_v1.2.docx) | 文書として残す手順書（第1部 利用者向け、第2部 付録）。SharePoint・Copilot Studio のナレッジにも使える | tools/build/build_manual.py |
 | [deliverables/IPL標準フロー_ワークシート集_v1.2.xlsx](deliverables/IPL標準フロー_ワークシート集_v1.2.xlsx) | 各STEPで記入するシート（21シート、選択リスト付き）。案件ごとにコピーして使う | tools/build/workbook.py |
