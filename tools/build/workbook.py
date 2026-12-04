@@ -1,4 +1,6 @@
 import sys
+PUBLIC = "--public" in sys.argv
+args = [a for a in sys.argv[1:] if a != "--public"]
 from openpyxl import Workbook
 from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
 from openpyxl.worksheet.datavalidation import DataValidation
@@ -96,7 +98,7 @@ STATE = ["事実", "予想", "未確認"]
 # ---------------- 使い方
 ws0 = wb.create_sheet("使い方", 0)
 ws0.sheet_view.showGridLines = False
-ws0["A1"] = "IPL標準フロー ワークシート集 v1.2（たたき台）"
+ws0["A1"] = "IPL標準フロー ワークシート集 v1.2（公開版）" if PUBLIC else "IPL標準フロー ワークシート集 v1.2（たたき台）"
 ws0["A1"].font = f(16, True, DK)
 notes = [
     "案件ごとにこのファイルをコピーして使います（ファイル名例：IPL_案件名_YYYYMMDD.xlsx）。",
@@ -159,7 +161,7 @@ ws = sheet("02a_社内情報と外部環境", "任意：STEP1 観点A・B／STEP
 r = section(ws, 4, "社内の情報の棚卸し（観点A）：Microsoft 365 Copilot でまとめてもよい")
 r, _ = table(ws, r, ["見る情報", "あるか▼", "どこにあるか（保存場所・資料名）", "詳しい人", "要点（1〜2行）"], nrows=6, prefill=[("技術・研究（研究報告、技術シーズ、試作・評価の記録）",), ("自社特許・出願",), ("過去の検討（企画書、見送った理由、IPLの過去案件）",), ("顧客・市場の声（営業日報、問い合わせ、クレーム、展示会）",), ("契約（共同研究、ライセンス、秘密保持、独占）",), ("会社の方針（中期経営計画、事業部・研究所の方針）",)], dv={2: ["有", "無", "不明"]}, height=36)
 r = section(ws, r, "外部環境と制約（観点B・G）：お題に関係する項目だけ。STEP1では最大3つ")
-r, _ = table(ws, r, ["観点", "追い風／制約▼", "動き（事実）", "出典・日付", "仮説への影響（予想）", "いつから・どの範囲に"], nrows=8, prefill=[("P 政治",), ("E 経済",), ("S 社会",), ("T 技術",), ("E 環境",), ("L 法律・規制・認証",), ("その他",), ("その他",)], dv={2: ["追い風", "制約", "両方"]}, height=36)
+r, _ = table(ws, r, ["観点", "追い風／制約▼", "動き（事実）", "出典・日付", "仮説への影響（予想）", "いつから・どの範囲に"], nrows=8, prefill=[("P 政治",), ("E 経済",), ("S 社会",), ("T 技術",), ("E 環境",), ("L 法律・規制・認証",), ("投資・ベンチャーの動き（追い風と競合増の両面。調達額は売れる証拠にしない）",), ("その他",)], dv={2: ["追い風", "制約", "両方"]}, height=36)
 r = section(ws, r, "トップの発言（観点B・G）：発言（事実）と読み（予想）を分ける")
 table(ws, r, ["誰が（自社／業界／顧客企業）", "区分▼", "いつ・どこで", "出典URL", "発言（原文に近い形で）", "読み（予想）：進む方向・制約"], nrows=6, dv={2: ["自社", "業界", "顧客企業"]}, height=40)
 
@@ -186,7 +188,22 @@ r, _ = table(ws, r, ["No", "元の言葉", "上位の言葉", "そこから出�
 r = section(ws, r, "トレードオフ")
 r, _ = table(ws, r, ["No", "Aを良くすると", "Bが悪くなる", "既存の製品・特許はどちらを優先しているか（出典）"], nrows=4, prefill=[(i + 1,) for i in range(4)], height=30)
 r = section(ws, r, "2つの理由を分けて書く")
-form(ws, r, ["技術的に難しい理由", "顧客にとって重要な理由"], value_cols=4)
+r = form(ws, r, ["技術的に難しい理由", "顧客にとって重要な理由"], value_cols=4)
+r = section(ws, r, "今の技術・プレイヤーは、なぜその課題を解けていないのか（1-2）")
+table(ws, r, ["理由▼", "中身", "根拠（出典）", "つながる基準▼"], nrows=3, dv={1: ["技術の限界", "儲からない", "規制", "誰も気づいていない", "実はもう解けている", "その他"], 4: ["③勝てる", "④儲かる", "課題を見直す"]}, height=36)
+
+# ---------------- 03a 技術の分解と候補表
+ws = sheet("03a_技術の分解と候補表", "任意：STEP1 1-0（技術から入るとき）", "顧客が見えないとき、技術の制約を書いてから候補を広げ、消し込んで2〜3件に絞る", [6, 10, 20, 20, 24, 20, 20, 6, 10, 12, 14, 8, 24])
+r = section(ws, 4, "1. 技術の分解（エージェントに案を作ってもらい、自分で直す）")
+r, _ = table(ws, r, ["No", "公開／社内▼", "特長", "効果", "解けそうな困りごと", "出典"], nrows=6, prefill=[(i + 1,) for i in range(6)], dv={2: ["公開", "社内のみ"]}, height=30)
+r = section(ws, r, "2. 技術の制約（できないこと）：公開情報からは分からないことが多い。絞り込みの決め手")
+r, _ = table(ws, r, ["No", "制約", "中身（例：処理できる大きさ、気密の程度、一度付けると外せない）", "確かめ方・出典"], nrows=5, prefill=[(i + 1,) for i in range(5)], height=30)
+r = section(ws, r, "3. 過去の社内案件")
+r, _ = table(ws, r, ["No", "案件・時期", "分かったこと", "なぜ続かなかったか（分からなければ「分かっていない」）", "事実を聞く相手"], nrows=4, prefill=[(i + 1,) for i in range(4)], height=36)
+r = section(ws, r, "4. 技術が解くトレードオフ（同じトレードオフで困っている場面を探す）")
+r, _ = table(ws, r, ["No", "よくしたいこと", "悪くなること", "技術の解き方", "同じトレードオフで困っていそうな場面"], nrows=5, prefill=[(i + 1,) for i in range(5)], height=30)
+r = section(ws, r, "5. 候補表（15〜20件）：印・消し込み・残すは自分で付ける")
+table(ws, r, ["No", "種類▼", "誰が", "どの場面で", "何に困っている", "代わりの技術", "出典", "印▼", "制約に当たる▼", "消し込み①：使わない方法で足りない理由がある▼", "消し込み②：今の方法で困る▼", "残す▼", "外した理由"], nrows=20, prefill=[(i + 1,) for i in range(20)], dv={2: ["王道", "隣接", "ずれ", "逆張り"], 8: ["○", "△", "×"], 9: ["はい", "いいえ", "不明"], 10: ["ある", "ない", "不明"], 11: ["困る（置き換え）", "組み合わせなら価値", "困らない", "不明"], 12: ["残す", "外す"]}, height=30, filt=True)
 
 # ---------------- 04 価値仮説
 ws = sheet("04_価値仮説_企画骨子", "STEP1・STEP2", "仮説の文を1本書き足し（STEP1で①②、STEP2で③④）、企画骨子5項目にする", [30, 40, 40, 16])
@@ -195,6 +212,11 @@ r, _ = table(ws, r, ["部分", "書き方", "記入", "状態▼"], nrows=4, pre
 r = form(ws, r, ["判断に使う指標（3つまで）", "③の理由の主語を競合に置き換えても成り立たないか"], value_cols=3, height=30)
 r = section(ws, r, "企画骨子（STEP2の最初に。空欄があってもまず書く）")
 r, _ = table(ws, r, ["項目", "記入", "メモ", "状態▼"], nrows=5, prefill=[("① 顧客価値の仮説（仮説の文①②）",), ("② 最小限の構成（MVP）",), ("③ ファーストユーザー（会社名・人）",), ("④ 話を聞くための準備物",), ("⑤ なぜ自分たちがやるのか（背景・経緯）",)], dv={4: STATE}, height=48)
+
+r = section(ws, r, "できそう：足りないもの（STEP2 2-3）。補う方法は候補だけ。STEP7 の観点E・F で見直す")
+table(ws, r, ["足りないもの", "必要な資産（技術・設備・人・販路・認証など）", "誰が持っているか", "社内／社外▼", "補う方法の候補▼", "補ったあとも残る自社の強み（競合置換テスト）"], nrows=4, dv={4: ["社内", "社外", "不明"], 5: ["組む", "ライセンス", "買う", "自分で作る", "未定"]}, height=40)
+ws.column_dimensions["E"].width = 16
+ws.column_dimensions["F"].width = 34
 
 # ---------------- 04a 競合と自社の分析
 ws = sheet("04a_競合と自社の分析", "任意：STEP6 観点D／STEP7 観点E・F", "必要なときだけ使う。5フォース、4P・特許・契約・社内資源、クロスSWOT", [30, 34, 12, 26, 34, 8])
@@ -343,6 +365,10 @@ r, _ = table(ws, r, ["No", "案件", "当てはめ方▼", "うまく当ては�
 r = section(ws, r, "D. 判定")
 form(ws, r, ["修正が必要なSTEP", "次の版で直すこと", "判定者・日付"], value_cols=5, height=30)
 
+if PUBLIC:
+    wb.remove(wb["15_フロー検証チェックリスト"])
+    index = [x for x in index if not x[0].startswith("15_")]
+
 # index on 使い方
 ws0.cell(row=9, column=1, value="シート").font = f(10, True)
 ws0.cell(row=9, column=2, value="STEP").font = f(10, True)
@@ -365,5 +391,5 @@ for w in wb.worksheets:
     w.page_setup.fitToHeight = 0
     w.sheet_properties.pageSetUpPr.fitToPage = True
 
-wb.save(sys.argv[1])
-print("saved", sys.argv[1], len(wb.worksheets), "sheets")
+wb.save(args[0])
+print("saved", args[0], len(wb.worksheets), "sheets")
